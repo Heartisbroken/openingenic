@@ -20,3 +20,4 @@ include $(src)/sensors/$(SOC)/sc3338/Kbuild
 include $(src)/sensors/$(SOC)/sc5235/Kbuild
 include $(src)/sensors/$(SOC)/sc4236/Kbuild
 include $(src)/sensors/$(SOC)/sc4336/Kbuild
+include $(src)/sensors/$(SOC)/mis4001/Kbuild
