@@ -59,6 +59,7 @@ MODULE_PARM_DESC(bayer_order, "Bayer order: 0=GRBG(default) 1=RGGB 2=BGGR 3=GBRG
 static inline int mis4001_pick_mbus(int code)
 {
 	switch (bayer_order) {
+	case 0: return V4L2_MBUS_FMT_SGRBG10_1X10;
 	case 1: return V4L2_MBUS_FMT_SRGGB10_1X10;
 	case 2: return V4L2_MBUS_FMT_SBGGR10_1X10;
 	case 3: return V4L2_MBUS_FMT_SGBRG10_1X10;
