@@ -52,6 +52,20 @@ static int shvflip = 0;
 module_param(shvflip, int, S_IRUGO);
 MODULE_PARM_DESC(shvflip, "Sensor HV Flip Enable interface");
 
+static int bayer_order = 0;
+module_param(bayer_order, int, S_IRUGO);
+MODULE_PARM_DESC(bayer_order, "Bayer order: 0=GRBG(default) 1=RGGB 2=BGGR 3=GBRG");
+
+static inline int mis4001_pick_mbus(int code)
+{
+	switch (bayer_order) {
+	case 1: return V4L2_MBUS_FMT_SRGGB10_1X10;
+	case 2: return V4L2_MBUS_FMT_SBGGR10_1X10;
+	case 3: return V4L2_MBUS_FMT_SGBRG10_1X10;
+	default: return code;
+	}
+}
+
 static unsigned char sv_state = 0;
 static bool trig_logic = false;
 
@@ -524,7 +538,7 @@ static struct tx_isp_sensor_win_setting mis4001_win_sizes[] = {
 		.width		= 2560,
 		.height		= 1440,
 		.fps		= 25 << 16 | 2,
-		.mbus_code	= V4L2_MBUS_FMT_SGRBG10_1X10,
+		.mbus_code	= V4L2_MBUS_FMT_SGRBG12_1X12,
 		.colorspace	= V4L2_COLORSPACE_SRGB,
 		.regs 		= mis4001_init_regs_2560_1440_25fps,
 	}
@@ -722,7 +736,7 @@ static int mis4001_init(struct tx_isp_subdev *sd, int enable)
 
 	sensor->video.mbus.width = wsize->width;
 	sensor->video.mbus.height = wsize->height;
-	sensor->video.mbus.code = wsize->mbus_code;
+	sensor->video.mbus.code = mis4001_pick_mbus(wsize->mbus_code);
 	sensor->video.mbus.field = V4L2_FIELD_NONE;
 	sensor->video.mbus.colorspace = wsize->colorspace;
 	sensor->video.fps = wsize->fps;
@@ -836,7 +850,7 @@ static int mis4001_set_mode(struct tx_isp_subdev *sd, int value)
 	if(wsize){
 		sensor->video.mbus.width = wsize->width;
 		sensor->video.mbus.height = wsize->height;
-		sensor->video.mbus.code = wsize->mbus_code;
+		sensor->video.mbus.code = mis4001_pick_mbus(wsize->mbus_code);
 		sensor->video.mbus.field = V4L2_FIELD_NONE;
 		sensor->video.mbus.colorspace = wsize->colorspace;
 		sensor->video.fps = wsize->fps;
@@ -1062,7 +1076,7 @@ static int mis4001_probe(struct i2c_client *client, const struct i2c_device_id *
 	sensor->video.vi_max_height = wsize->height;
 	sensor->video.mbus.width = wsize->width;
 	sensor->video.mbus.height = wsize->height;
-	sensor->video.mbus.code = wsize->mbus_code;
+	sensor->video.mbus.code = mis4001_pick_mbus(wsize->mbus_code);
 	sensor->video.mbus.field = V4L2_FIELD_NONE;
 	sensor->video.mbus.colorspace = wsize->colorspace;
 	sensor->video.fps = wsize->fps;
